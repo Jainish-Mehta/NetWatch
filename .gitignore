@@ -1,0 +1,31 @@
+# NetWatch sensitive runtime data (NEVER commit personal traffic logs or exports)
+logs/
+exports/
+*.jsonl
+*.log
+
+# Build, Installer & AV quarantine artifacts
+build/
+installer/stage/
+installer/Output/
+backend/
+*.PSDrop*
+*.unk
+*.exe
+*.zip
+*.apk
+
+# Flutter / Dart / Windows C++
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+.packages
+.idea/
+.vscode/
+*.iml
+*.swp
+windows/flutter/ephemeral/
+android/.gradle/
+android/local.properties
