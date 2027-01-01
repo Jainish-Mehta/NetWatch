@@ -1,30 +1,29 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:net_watch/main.dart';
+import 'package:net_watch/models/packet_models.dart';
+import 'package:net_watch/services/packet_processor.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('PacketEvent.fromJson parses defaults and flow labels', () {
+    final ev = PacketEvent.fromJson({
+      'timestamp': '14:52:03',
+      'direction': 'OUT',
+      'source': 'User',
+      'destination': 'gemini.google.com:443',
+      'channel': 'Edge/Gemini',
+      'flow_label': 'User -> Edge/Gemini',
+      'protocol': 'HTTPS',
+      'bytes': 1024,
+      'category': 'AI / Chat',
+      'readable': 'hello netwatch',
+    }, 1);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(ev.channel, 'Edge/Gemini');
+    expect(ev.flowLabel, 'User -> Edge/Gemini');
+    expect(ev.remoteHost, 'gemini.google.com:443');
+    expect(PacketProcessor.isChatter(ev), isFalse);
+    expect(
+      PacketProcessor.matchesFilter(ev, filter: 'gemini -msn', hideNoise: true),
+      isTrue,
+    );
   });
 }
